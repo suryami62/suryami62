@@ -1,0 +1,28 @@
+{{/* Satu kartu artikel. Konteks "." adalah Page artikel. */}}
+{{ $post := . }}
+<li>
+  <article class="card post-card">
+    <p class="post-card__meta">
+      <time datetime="{{ $post.Date.Format "2006-01-02" }}">{{ $post.Date.Format "Jan 2, 2006" }}</time>
+      <span aria-hidden="true">·</span>
+      <span>{{ $post.ReadingTime }} min read</span>
+    </p>
+    <h2><a class="post-card__link" href="{{ $post.RelPermalink }}">{{ $post.Title }}</a></h2>
+    {{ with $post.Params.description }}
+      <p class="muted">{{ . }}</p>
+    {{ else }}
+      <p class="muted">{{ $post.Summary | plainify | truncate 180 }}</p>
+    {{ end }}
+    {{ $tags := $post.GetTerms "tags" }}
+    {{ with $tags }}
+      <ul class="terms" aria-label="Tags">
+        {{ range . }}
+          <li><a class="term" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+        {{ end }}
+      </ul>
+    {{ end }}
+    <div class="card__actions">
+      <a class="btn" href="{{ $post.RelPermalink }}">Read article<span class="sr-only">: {{ $post.Title }}</span></a>
+    </div>
+  </article>
+</li>

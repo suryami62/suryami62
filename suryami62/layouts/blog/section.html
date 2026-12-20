@@ -1,0 +1,25 @@
+{{ define "main" }}
+  <section class="hero">
+    {{ partial "hero-text.html" . }}
+    {{ with .OutputFormats.Get "rss" }}
+      <div class="actions">
+        <a class="btn" href="{{ .RelPermalink }}">RSS feed</a>
+      </div>
+    {{ end }}
+  </section>
+
+  {{/* Urutkan dari yang terbaru. RegularPages = artikel langsung di content/blog. */}}
+  {{ $posts := .RegularPages.ByDate.Reverse }}
+  {{ if $posts }}
+    <ul class="cards grid-2">
+      {{ range $posts }}
+        {{ partial "post-card.html" . }}
+      {{ end }}
+    </ul>
+  {{ else }}
+    <section class="card empty-state">
+      <h2>No posts yet</h2>
+      <p class="muted">New articles are on the way. Subscribe to the RSS feed to get notified when the first one is published.</p>
+    </section>
+  {{ end }}
+{{ end }}

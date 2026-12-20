@@ -5,8 +5,23 @@ defaultContentLanguage = "en"
 
 enableGitInfo = true
 
-# Situs ini tidak butuh halaman kategori/tag maupun RSS.
-disableKinds = ["taxonomy", "term", "rss"]
+# Tag dan kategori aktif, jadi Hugo membuat halaman /tags/, /categories/, dan RSS.
+[taxonomies]
+  tag = "tags"
+  category = "categories"
+
+# Chroma menulis class CSS (bukan inline style) supaya blok kode mengikuti warna situs.
+[markup.highlight]
+  noClasses = false
+
+# Izinkan HTML di dalam Markdown (contoh HTML di artikel blog). Konten hanya ditulis pemilik situs.
+[markup.goldmark.renderer]
+  unsafe = true
+
+# RSS tetap dibuat untuk blog, taxonomy, dan term. Feed home dimatikan karena
+# halaman about/projects bukan artikel dan tidak punya tanggal publish.
+[outputs]
+  home = ["html"]
 
 # Nilai yang bisa dibaca di template lewat site.Params.<nama>
 [params]
@@ -38,6 +53,10 @@ disableKinds = ["taxonomy", "term", "rss"]
   name = "projects"
   pageRef = "/projects"
   weight = 20
+[[menus.main]]
+  name = "blog"
+  pageRef = "/blog"
+  weight = 25
 [[menus.main]]
   name = "about"
   pageRef = "/about"

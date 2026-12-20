@@ -1,0 +1,24 @@
+{{ define "main" }}
+  <section class="hero">
+    <h1>Browse <span class="accent">{{ .Title }}</span></h1>
+    <p class="lead">Articles grouped by {{ .Data.Singular }}.</p>
+  </section>
+
+  {{ $terms := .Data.Terms.Alphabetical }}
+  {{ if gt (len $terms) 0 }}
+    <ul class="taxonomy__terms">
+      {{ range $terms }}
+        <li>
+          <a class="term" href="{{ .Page.RelPermalink }}">
+            {{ .Page.LinkTitle }} <span class="term__count">{{ .Count }}</span>
+          </a>
+        </li>
+      {{ end }}
+    </ul>
+  {{ else }}
+    <section class="card empty-state">
+      <h2>Nothing here yet</h2>
+      <p class="muted">Terms will appear once articles are published with a {{ .Data.Singular }} assigned.</p>
+    </section>
+  {{ end }}
+{{ end }}

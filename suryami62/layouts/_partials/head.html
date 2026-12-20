@@ -4,7 +4,12 @@
 <meta name="color-scheme" content="light dark">
 
 {{ $title := printf "%s | %s" .Title site.Title }}
+{{ $isBlogPost := and .IsPage (eq .Section "blog") }}
 {{ $desc := .Description | default site.Params.description }}
+{{ if and $isBlogPost (not .Description) }}
+  {{ $desc = .Summary | plainify | truncate 160 }}
+{{ end }}
+{{ $ogType := .Params.ogType | default (cond $isBlogPost "article" "website") }}
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $desc }}">
 <meta name="author" content="{{ site.Params.author }}">
@@ -16,10 +21,32 @@
   <link rel="canonical" href="{{ .Permalink }}">
 {{ end }}
 
+{{/* Auto-discovery RSS: artikel memakai feed /blog/; section/taxonomy/term memakai feed halamannya sendiri. */}}
+{{ $feedTitle := site.Title }}
+{{ $feedURL := "" }}
+{{ if and .IsPage (eq .Section "blog") }}
+  {{ with site.GetPage "/blog" }}
+    {{ with .OutputFormats.Get "rss" }}
+      {{ $feedTitle = printf "%s Blog" site.Title }}
+      {{ $feedURL = .RelPermalink }}
+    {{ end }}
+  {{ end }}
+{{ else }}
+  {{ if eq .Section "blog" }}
+    {{ $feedTitle = printf "%s Blog" site.Title }}
+  {{ end }}
+  {{ with .OutputFormats.Get "rss" }}
+    {{ $feedURL = .RelPermalink }}
+  {{ end }}
+{{ end }}
+{{ with $feedURL }}
+  <link rel="alternate" type="application/rss+xml" title="{{ $feedTitle }}" href="{{ . }}">
+{{ end }}
+
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 
 <meta property="og:title" content="{{ $title }}">
-<meta property="og:type" content="{{ .Params.ogType | default "website" }}">
+<meta property="og:type" content="{{ $ogType }}">
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:site_name" content="{{ site.Title }}">
 <meta property="og:locale" content="en_US">
