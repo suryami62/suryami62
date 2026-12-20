@@ -1,0 +1,27 @@
+{{ define "main" }}
+  {{ $posts := .Pages.ByDate.Reverse }}
+  <section class="hero">
+    <p class="eyebrow">{{ .Data.Singular | title }}</p>
+    <h1>{{ .Title }}</h1>
+    <p class="lead">{{ if eq (len $posts) 1 }}1 article{{ else }}{{ len $posts }} articles{{ end }} with this {{ .Data.Singular }}.</p>
+  </section>
+
+  {{ if $posts }}
+    <ul class="cards grid-2">
+      {{ range $posts }}
+        {{ partial "post-card.html" . }}
+      {{ end }}
+    </ul>
+  {{ else }}
+    <section class="card empty-state">
+      <h2>No articles yet</h2>
+      <p class="muted">Articles with this {{ .Data.Singular }} will appear here once published.</p>
+    </section>
+  {{ end }}
+
+  <div class="actions">
+    {{ with site.GetPage "/blog" }}
+      <a class="btn" href="{{ .RelPermalink }}">Back to blog</a>
+    {{ end }}
+  </div>
+{{ end }}

@@ -1,0 +1,68 @@
+{{ define "main" }}
+  <article class="post">
+    <header class="post__header">
+      <p class="post__meta">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+        <span aria-hidden="true">·</span>
+        <span>{{ .ReadingTime }} min read</span>
+      </p>
+      <h1 class="post__title">{{ .Title }}</h1>
+      {{ with .Params.description }}
+        <p class="post__description">{{ . }}</p>
+      {{ end }}
+
+      {{ $categories := .GetTerms "categories" }}
+      {{ $tags := .GetTerms "tags" }}
+      {{ if or $categories $tags }}
+        <dl class="post__terms">
+          {{ with $categories }}
+            <div>
+              <dt>Categories</dt>
+              <dd>
+                <ul class="terms">
+                  {{ range . }}
+                    <li><a class="term" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+                  {{ end }}
+                </ul>
+              </dd>
+            </div>
+          {{ end }}
+          {{ with $tags }}
+            <div>
+              <dt>Tags</dt>
+              <dd>
+                <ul class="terms">
+                  {{ range . }}
+                    <li><a class="term" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+                  {{ end }}
+                </ul>
+              </dd>
+            </div>
+          {{ end }}
+        </dl>
+      {{ end }}
+    </header>
+
+    {{/* Cover opsional: taruh cover.* di page bundle, atau isi front matter cover: img/blog/nama.webp */}}
+    {{ $cover := .Resources.GetMatch "cover.*" }}
+    {{ if not $cover }}
+      {{ with .Params.cover }}
+        {{ $cover = resources.Get . }}
+      {{ end }}
+    {{ end }}
+    {{ with $cover }}
+      <img class="post__cover" src="{{ .RelPermalink }}" alt="{{ $.Params.coverAlt | default "" }}"
+           width="{{ .Width }}" height="{{ .Height }}" loading="lazy" decoding="async">
+    {{ end }}
+
+    <div class="prose">
+      {{ .Content }}
+    </div>
+
+    <footer class="actions">
+      {{ with site.GetPage "/blog" }}
+        <a class="btn" href="{{ .RelPermalink }}">Back to blog</a>
+      {{ end }}
+    </footer>
+  </article>
+{{ end }}

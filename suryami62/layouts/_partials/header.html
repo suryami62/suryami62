@@ -12,8 +12,8 @@
     <nav class="nav" aria-label="Primary">
       {{ $page := . }}
       {{ range site.Menus.main }}
-        {{/* aria-current hanya muncul di SATU tautan: halaman yang sedang dibuka. */}}
-        <a class="btn" href="{{ .URL }}"{{ if $page.IsMenuCurrent "main" . }} aria-current="page"{{ end }}>{{ .Name }}</a>
+        {{/* aria-current="page" untuk halaman yang persis dibuka, "true" untuk turunan section aktif (mis. artikel /blog/). */}}
+        <a class="btn" href="{{ .URL }}"{{ if $page.IsMenuCurrent "main" . }} aria-current="page"{{ else if $page.HasMenuCurrent "main" . }} aria-current="true"{{ end }}>{{ .Name }}</a>
       {{ end }}
     </nav>
   </div>
