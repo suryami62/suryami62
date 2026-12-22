@@ -1,0 +1,85 @@
+name: Publish blog
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-blog
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      R2_BUCKET: suryami62-blog-content
+      R2_PREFIX: blog
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install rclone
+        run: |
+          sudo -v ; curl https://rclone.org/install.sh | sudo bash
+          rclone version
+
+      - name: Sync content from R2
+        env:
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_R2_ENDPOINT: "https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+          RCLONE_CONFIG_R2_REGION: auto
+          RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+        run: rclone copy "R2:${R2_BUCKET}/${R2_PREFIX}" suryami62/content/blog --verbose
+
+      - name: Verify synced content
+        run: |
+          test -f suryami62/content/blog/_index.md
+          test -n "$(find suryami62/content/blog -name '*.md' -print -quit)"
+
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v3.2.1
+        with:
+          hugo-version: '0.170.0'
+
+      - name: Build with Hugo
+        run: hugo --gc --minify
+        working-directory: suryami62
+
+      - name: Deploy to Cloudflare Workers Static Assets
+        uses: cloudflare/wrangler-action@v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: suryami62
+          wranglerVersion: "4.176.2"
+          packageManager: bun
+          command: deploy
+
+      - name: Submit URLs to IndexNow
+        continue-on-error: true
+        working-directory: suryami62
+        env:
+          HOST: suryami62.my.id
+          INDEXNOW_KEY: 1b81cf167b4e402abc0c5241d0c99a2b
+        run: |
+          set -euo pipefail
+
+          ok=0
+          for i in 1 2 3 4 5; do
+            if [ "$(curl -fsS "https://$HOST/$INDEXNOW_KEY.txt" || true)" = "$INDEXNOW_KEY" ]; then ok=1; break; fi
+            sleep 5
+          done
+          [ "$ok" = 1 ] || { echo "File kunci belum bisa diakses di https://$HOST/$INDEXNOW_KEY.txt"; exit 1; }
+
+          payload=$(grep -oP '(?<=<loc>)[^<]+' public/sitemap.xml \
+            | jq -R . \
+            | jq -sc --arg host "$HOST" --arg key "$INDEXNOW_KEY" \
+                '{host: $host, key: $key, keyLocation: "https://\($host)/\($key).txt", urlList: .}')
+          echo "$payload" | jq .
+
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "https://api.indexnow.org/IndexNow" \
+            -H "Content-Type: application/json; charset=utf-8" -d "$payload")
+          echo "IndexNow membalas HTTP $code"
+          case "$code" in 200|202) ;; *) exit 1 ;; esac
