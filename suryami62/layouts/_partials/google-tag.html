@@ -1,0 +1,13 @@
+{{/* Google tag hanya dimuat saat build produksi dan jika ID dikonfigurasi. */}}
+{{ with site.Params.googleTagID }}
+  {{ if hugo.IsProduction }}
+    <!-- Google Tag Manager -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id={{ . }}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+    <!-- End Google Tag Manager -->
+  {{ end }}
+{{ end }}
