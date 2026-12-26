@@ -39,7 +39,7 @@ I'm starting this blog to write down what I learn, share notes I would have want
 
 Some posts will be short reminders to myself. Others will be longer explanations that deserve room to breathe.
 
-## Say hello
+## Say halo
 
 If a post saves you time, or if you know a better way to explain something, send me a note. You can reach me on [GitHub](https://github.com/suryami62), [LinkedIn](https://www.linkedin.com/in/suryami62), [Instagram](https://www.instagram.com/suryami62), or by [email](mailto:suryami62@outlook.com). Questions about .NET, physics education, and side projects are all welcome.
 
