@@ -30,9 +30,6 @@ enableGitInfo = true
   socialImage = "/socialCard.webp"
   socialImageAlt = "Surya Ramadhan, .NET Developer and Physics Teacher"
 
-  # ID Google tag (GTM). Tag hanya dirender saat build produksi.
-  googleTagID = "GTM-NXJFHJRM"
-
   # Tautan sosial. Muncul di footer semua halaman, urutannya mengikuti daftar ini.
   [[params.social]]
     name = "Instagram"
